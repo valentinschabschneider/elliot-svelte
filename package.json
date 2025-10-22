@@ -6,6 +6,10 @@
 		"name": "Valentin Schabschneider",
 		"email": "valentin.schabschneider@deckweiss.at"
 	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/deckweiss/elliot-svelte"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && npm run prepack",
