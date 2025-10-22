@@ -1,0 +1,43 @@
+:root {
+	--color-paper: white;
+}
+
+header {
+	position: running(titleRunning);
+}
+
+section {
+	page-break-after: always;
+}
+
+footer {
+	position: running(footerRunning);
+}
+
+@page {
+	size: A4;
+	margin-top: 20mm;
+	margin-left: 12mm;
+	margin-right: 12mm;
+	margin-bottom: 20mm;
+
+	@top-center {
+		content: element(titleRunning);
+	}
+
+	@bottom-center {
+		content: element(footerRunning);
+	}
+}
+
+:global(.pagedjs_page) {
+	background-color: var(--color-paper);
+}
+
+.page-counter::after {
+	content: counter(page);
+}
+
+.total-page-counter::after {
+	content: counter(pages);
+}
