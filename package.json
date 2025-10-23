@@ -1,6 +1,6 @@
 {
 	"name": "@deckweiss/elliot-svelte",
-	"version": "0.0.2",
+	"version": "0.0.3",
 	"license": "MIT",
 	"author": {
 		"name": "Valentin Schabschneider",
@@ -19,8 +19,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "prettier --write .",
-		"lint": "prettier --check . && eslint .",
-		"postinstall": "cp node_modules/pagedjs-cli/dist/browser.js lib/pagedjs-browser.js"
+		"lint": "prettier --check . && eslint ."
 	},
 	"files": [
 		"dist",

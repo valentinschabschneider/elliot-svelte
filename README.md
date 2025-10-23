@@ -2,7 +2,7 @@
 
 ```svelte
 <script>
-	import PrintableDocument from '@deckweiss/elliot-svelte/PrintableDocument.svelte';
+	import { PrintableDocument } from '@deckweiss/elliot-svelte';
 </script>
 
 <PrintableDocument repeatingHeader config={{ test: true }}>
