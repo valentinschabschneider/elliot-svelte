@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 
+	import './pagedjs-browser.js';
+
 	import './default.css';
 	import './font-fixes.css';
 	import './preview.css';
@@ -14,17 +16,15 @@
 
 	let { children, config, waitImageLoading, repeatingHeader }: Props = $props();
 
-	onMount(async () => {
-		await import('./pagedjs-browser.js');
+	if (waitImageLoading) {
+		import('./handler/image-loading-handler.js');
+	}
 
-		if (waitImageLoading) {
-			await import('./handler/image-loading-handler.js');
-		}
+	if (repeatingHeader) {
+		import('./handler/repeating-header-handler.js');
+	}
 
-		if (repeatingHeader) {
-			await import('./handler/repeating-header-handler.js');
-		}
-
+	onMount(() => {
 		if (config) {
 			window.PagedConfig = {
 				...window.PagedConfig,
