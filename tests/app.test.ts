@@ -103,7 +103,14 @@ describe('example app', () => {
 	});
 
 	it('does not return the invoice of somebody else', async () => {
-		expect((await get('/invoices/1/html', 'bob')).status).toBe(404);
+		for (const path of ['/invoices/1/html', '/invoices/1/pdf']) {
+			const response = await get(path, 'bob');
+
+			expect(response.status).toBe(404);
+			expect(await response.text()).toContain('Invoice not found');
+		}
+
+		expect(elliot.requests).toHaveLength(0);
 	});
 
 	it('keeps the preview away from the app', async () => {

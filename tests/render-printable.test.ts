@@ -31,3 +31,20 @@ it('explains that client-side rendering has to be off', async () => {
 		'export const csr = false'
 	);
 });
+
+it.each([
+	['without data', 404, 'Not found'],
+	[
+		'with another status',
+		404,
+		'{"nodes":[{"type":"error","error":{"message":"No"},"status":403}]}'
+	],
+	['for unexpected errors', 500, '{"nodes":[{"type":"error","error":{"message":"No"}}]}']
+])('has a message of its own %s', async (_, status, data) => {
+	const fetch = async (url: RequestInfo | URL) =>
+		String(url).includes('__data.json') ? new Response(data) : new Response('', { status });
+
+	await expect(
+		renderPrintable({ url: new URL('http://app.test/'), fetch }, '/print')
+	).rejects.toMatchObject({ status, body: { message: `Could not render /print: ${status}` } });
+});

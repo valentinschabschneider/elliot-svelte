@@ -98,7 +98,7 @@ The component already contains Paged.js. With the default of `true` Elliot loads
    <a href="/invoices/{id}/pdf" data-sveltekit-reload>PDF</a>
    ```
 
-The page is loaded with the cookies of the current request. If it redirects to your login or returns an error, `renderPrintable` does the same. The preview and the PDF have the same page breaks in Chromium.
+The page is loaded with the cookies of the current request. If it redirects to your login or returns an error, `renderPrintable` does the same. It keeps the status, and the message if a `load` function in a `+page.server.js` or `+layout.server.js` has passed one to `error`. The preview and the PDF have the same page breaks in Chromium.
 
 Elliot needs a version that has the `offline` option, older ones only accept small documents. This works with SvelteKit 2 and 3. This repository contains a complete example in `src/routes`.
 
@@ -131,6 +131,7 @@ You can also pass the document itself as `html`. Then the policy of the page aro
 ### Good to know
 
 - Scripts are removed, because the page is finished when it is rendered. `onMount` does not run, and neither do the hooks in the `config` of `PrintableDocument`. A script with the attribute `keep` stays in the document.
+- Load all data in `load` and await it there. With `{#await}` in the page itself, the document contains the loading text, and `renderPrintable` can't notice it.
 - Paged.js ignores media queries for screen sizes, such as `md:` in Tailwind. Use `print:` or no variant at all.
 - A table row moves to the next page if it has no space left. To keep rows with several lines together too, use `break-inside: avoid`. A row can't be higher than a page.
 - `<iframe>`, `<video>`, `<audio>`, `<object>` and SVG symbols from other files are not supported and throw an error.
@@ -139,10 +140,3 @@ You can also pass the document itself as `html`. Then the policy of the page aro
 ## Links to a document
 
 Paged.js replaces the content of the whole page. Open documents with a full page load, for example with `data-sveltekit-reload` on the link.
-
-## Moving from `@deckweiss/elliot-svelte`
-
-- Change the import to `elliot-svelte`.
-- Set `injectPolyfill=false` in your requests to Elliot. Production builds with the old package did not contain Paged.js at all, so Elliot had to inject it. Now they do.
-- `config` now takes effect, remove workarounds that set `window.PagedConfig` yourself.
-- Remove `waitImageLoading`. It never delayed anything, and Paged.js waits for images on its own.

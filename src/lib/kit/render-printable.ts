@@ -12,6 +12,33 @@ export interface RenderPrintableOptions {
 }
 
 /**
+ * The message that a `load` function on the server has passed to `error`. The error page does not
+ * have it in a fixed place, so this asks for the data of the page, like the router of SvelteKit.
+ */
+async function getErrorMessage(
+	{ fetch }: Pick<RequestEvent, 'fetch'>,
+	{ origin, pathname, search }: URL,
+	status: number
+): Promise<string | undefined> {
+	// Unexpected errors have no message of their own, and would be logged again
+	if (status === 500) return;
+
+	try {
+		const response = await fetch(`${origin}${pathname.replace(/\/$/, '')}/__data.json${search}`, {
+			redirect: 'manual'
+		});
+		// Streamed data follows in more lines
+		const { nodes } = JSON.parse((await response.text()).split('\n')[0]);
+		const node = nodes.find((node: { type?: string } | null) => node?.type === 'error');
+
+		// SvelteKit 2 has the status next to the error, SvelteKit 3 inside of it
+		if ((node.status ?? node.error.status) === status) return node.error.message;
+	} catch {
+		// The error is not from a `load` function on the server
+	}
+}
+
+/**
  * Renders a page of this app to one HTML string that contains everything it needs, to
  * show it as a preview or to print it with Elliot.
  *
@@ -41,9 +68,12 @@ export async function renderPrintable(
 	}
 
 	if (response.status !== 200) {
+		const status = response.status >= 400 ? response.status : 500;
+
 		error(
-			response.status >= 400 ? response.status : 500,
-			`Could not render ${url.pathname}: ${response.status}`
+			status,
+			(await getErrorMessage(event, url, status)) ??
+				`Could not render ${url.pathname}: ${response.status}`
 		);
 	}
 
