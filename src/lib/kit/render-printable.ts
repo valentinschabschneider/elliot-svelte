@@ -36,7 +36,8 @@ export async function renderPrintable(
 	const location = response.headers.get('location');
 
 	if (response.status >= 300 && response.status < 400 && location) {
-		redirect(303, new URL(location, url).href);
+		// The page has already decided that this redirect is fine, for example to an external login
+		redirect(303, new URL(location, url).href, { external: true });
 	}
 
 	if (response.status !== 200) {

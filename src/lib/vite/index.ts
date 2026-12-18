@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import type { Plugin, Rollup } from 'vite';
@@ -10,7 +11,7 @@ export interface PrintablePluginOptions {
 }
 
 /**
- * SvelteKit builds the client while it builds the server, with another instance of the
+ * SvelteKit 2 builds the client while it builds the server, with another instance of the
  * plugin and possibly of this module.
  */
 const shared = globalThis as { __elliotSvelteAssets?: EmbeddedAssets };
@@ -105,6 +106,30 @@ function collectAssets(
 	return assets;
 }
 
+/** Puts the assets into the finished server build. */
+async function embedAssets(serverDirectory: string): Promise<void> {
+	const assets = shared.__elliotSvelteAssets;
+
+	if (!assets || !existsSync(serverDirectory)) return;
+
+	const json = JSON.stringify(JSON.stringify(assets));
+	const placeholder = new RegExp(`(["'\`])${PLACEHOLDER}\\1`, 'g');
+
+	for (const file of await readdir(serverDirectory, { recursive: true })) {
+		if (!file.endsWith('.js')) continue;
+
+		const path = join(serverDirectory, file);
+		const code = await readFile(path, 'utf8');
+
+		if (code.includes(PLACEHOLDER)) {
+			await writeFile(
+				path,
+				code.replace(placeholder, () => json)
+			);
+		}
+	}
+}
+
 /**
  * Makes the styles, fonts and images of printable pages available to `renderPrintable`.
  * A production build can't read them otherwise.
@@ -129,7 +154,7 @@ export function printable({ routes = ['(print)'] }: PrintablePluginOptions = {})
 			// After all styles are done
 			order: 'post',
 			handler(_, bundle) {
-				if (isServerBuild) return;
+				if (this.environment.name !== 'client') return;
 
 				shared.__elliotSvelteAssets = collectAssets(bundle, routes);
 
@@ -139,31 +164,24 @@ export function printable({ routes = ['(print)'] }: PrintablePluginOptions = {})
 			}
 		},
 
+		// Both hooks run right before SvelteKit hands the files over to the adapter
+
+		// SvelteKit 3 builds the server and the client one after the other
+		buildApp: {
+			order: 'post',
+			async handler({ config, environments }) {
+				if (environments.ssr) {
+					await embedAssets(resolve(config.root, environments.ssr.config.build.outDir));
+				}
+			}
+		},
+
+		// SvelteKit 2 builds the client inside of the server build
 		closeBundle: {
-			// Before SvelteKit hands the files over to the adapter
 			order: 'pre',
 			sequential: true,
 			async handler() {
-				const assets = shared.__elliotSvelteAssets;
-
-				if (!isServerBuild || !assets) return;
-
-				const json = JSON.stringify(JSON.stringify(assets));
-				const placeholder = new RegExp(`(["'\`])${PLACEHOLDER}\\1`, 'g');
-
-				for (const file of await readdir(outDir, { recursive: true })) {
-					if (!file.endsWith('.js')) continue;
-
-					const path = join(outDir, file);
-					const code = await readFile(path, 'utf8');
-
-					if (code.includes(PLACEHOLDER)) {
-						await writeFile(
-							path,
-							code.replace(placeholder, () => json)
-						);
-					}
-				}
+				if (isServerBuild) await embedAssets(outDir);
 			}
 		}
 	};

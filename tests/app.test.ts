@@ -1,8 +1,8 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { createServer, type AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
-import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -29,15 +29,19 @@ describe('renderPrintable', () => {
 
 	beforeAll(async () => {
 		// Vitest sets this to "test", which would build the app for development
-		process.env.NODE_ENV = 'production';
-		await build({ logLevel: 'error' });
+		const env = { ...process.env, NODE_ENV: 'production' };
+
+		await promisify(execFile)(process.execPath, ['node_modules/vite/bin/vite.js', 'build'], {
+			cwd: root,
+			env
+		});
 
 		const port = await getFreePort();
 
 		origin = `http://127.0.0.1:${port}`;
 		app = spawn(process.execPath, ['build/index.js'], {
 			cwd: root,
-			env: { ...process.env, HOST: '127.0.0.1', PORT: String(port), ORIGIN: origin },
+			env: { ...env, HOST: '127.0.0.1', PORT: String(port), ORIGIN: origin },
 			stdio: ['ignore', 'pipe', 'inherit']
 		});
 

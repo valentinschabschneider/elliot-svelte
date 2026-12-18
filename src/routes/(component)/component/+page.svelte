@@ -1,11 +1,11 @@
 <script>
-	import PrintableDocument from '$lib/PrintableDocument.svelte';
+	import PrintableDocument from '#lib/PrintableDocument.svelte';
 
 	const rows = Array.from({ length: 90 }, (_, i) => ({ name: `Item ${i + 1}`, price: i + 1 }));
 
 	let prepared = $state(false);
 
-	/** @type {import('$lib/index.js').PagedConfig} */
+	/** @type {import('#lib/index.js').PagedConfig} */
 	const config = {
 		// The pagination waits for this
 		before: async () => {

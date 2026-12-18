@@ -77,7 +77,7 @@ The component already contains Paged.js. With the default of `true` Elliot loads
 
 The page is loaded with the cookies of the current request. If it redirects to your login or returns an error, `renderPrintable` does the same. Send the result to Elliot as the body of the request, with `offline=true` and `injectPolyfill=false`. Elliot needs a version that has the `offline` option, older ones only accept small documents.
 
-This repository contains a complete example in `src/routes`.
+This works with SvelteKit 2 and 3. This repository contains a complete example in `src/routes`.
 
 ### Options
 
