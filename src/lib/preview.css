@@ -21,10 +21,11 @@
 	}
 
 	.pagedjs_pages {
-		display: flex;
-		width: calc((var(--pagedjs-width) * 2) + var(--pagedjs-preview-gap));
-		flex: 0;
-		flex-wrap: wrap;
+		/* Two pages next to each other, or one if there is not enough space */
+		display: grid;
+		grid-template-columns: repeat(auto-fit, var(--pagedjs-width));
+		justify-content: safe center;
+		max-width: calc((var(--pagedjs-width) * 2) + var(--pagedjs-preview-gap));
 		margin: 0 auto;
 		gap: var(--pagedjs-preview-gap);
 	}

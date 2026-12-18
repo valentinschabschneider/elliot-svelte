@@ -1,11 +1,6 @@
-import { resolve } from '$app/paths';
+import { createPreviewResponse } from '#lib/kit/index.js';
 
-import { renderPrintable } from '#lib/kit/index.js';
+import { renderInvoice } from '../../../../../example/render-invoice.js';
 
-export const GET = async (event) => {
-	const path = resolve('/(print)/invoices/[id]/print', { id: event.params.id });
-
-	return new Response(await renderPrintable(event, path), {
-		headers: { 'content-type': 'text/html; charset=utf-8' }
-	});
-};
+export const GET = async (event) =>
+	createPreviewResponse(await renderInvoice(event, event.params.id));

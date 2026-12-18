@@ -5,6 +5,8 @@ import { promisify } from 'node:util';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { FakeElliot } from './fake-elliot.js';
+
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 async function getFreePort(): Promise<number> {
@@ -20,7 +22,9 @@ async function getFreePort(): Promise<number> {
 }
 
 // The example app, as it runs in production
-describe('renderPrintable', () => {
+describe('example app', () => {
+	const elliot = new FakeElliot();
+
 	let app: ChildProcess;
 	let origin: string;
 
@@ -36,12 +40,21 @@ describe('renderPrintable', () => {
 			env
 		});
 
+		await elliot.start();
+
 		const port = await getFreePort();
 
 		origin = `http://127.0.0.1:${port}`;
 		app = spawn(process.execPath, ['build/index.js'], {
 			cwd: root,
-			env: { ...env, HOST: '127.0.0.1', PORT: String(port), ORIGIN: origin },
+			env: {
+				...env,
+				HOST: '127.0.0.1',
+				PORT: String(port),
+				ORIGIN: origin,
+				ELLIOT_URL: elliot.url,
+				ELLIOT_API_KEY: 'key'
+			},
 			stdio: ['ignore', 'pipe', 'inherit']
 		});
 
@@ -50,6 +63,7 @@ describe('renderPrintable', () => {
 
 	afterAll(() => {
 		app?.kill();
+		elliot.stop();
 	});
 
 	it('returns one document with the data of the user', async () => {
@@ -90,5 +104,32 @@ describe('renderPrintable', () => {
 
 	it('does not return the invoice of somebody else', async () => {
 		expect((await get('/invoices/1/html', 'bob')).status).toBe(404);
+	});
+
+	it('keeps the preview away from the app', async () => {
+		const policy = (await get('/invoices/1/html', 'alice')).headers.get('content-security-policy');
+
+		expect(policy).toContain("default-src 'none'");
+		expect(policy).toContain('sandbox allow-scripts');
+		expect(await (await get('/', 'alice')).text()).toMatch(
+			/<iframe[^>]* src="[^"]*\/invoices\/1\/html"[^>]* sandbox="allow-scripts"/
+		);
+	});
+
+	it('prints the same document that the preview shows', async () => {
+		const response = await get('/invoices/1/pdf', 'alice');
+
+		expect(response.headers.get('content-type')).toBe('application/pdf');
+		expect(await response.text()).toBe('%PDF');
+		expect(elliot.requests).toHaveLength(1);
+		expect(elliot.requests[0].request.headers['x-api-key']).toBe('key');
+		expect(elliot.requests[0].body).toBe(await (await get('/invoices/1/html', 'alice')).text());
+	});
+
+	it('does not print without a login', async () => {
+		elliot.requests.length = 0;
+
+		expect((await get('/invoices/1/pdf')).status).toBe(303);
+		expect(elliot.requests).toHaveLength(0);
 	});
 });
