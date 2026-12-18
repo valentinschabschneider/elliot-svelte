@@ -1,4 +1,4 @@
-if (typeof window !== 'undefined') {
+export function registerRepeatingHeader() {
 	class RepeatTableHeadersHandler extends Paged.Handler {
 		constructor(chunker, polisher, caller) {
 			super(chunker, polisher, caller);
