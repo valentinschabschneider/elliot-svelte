@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      elliot-client:
+        specifier: github:valentinschabschneider/elliot#ff91cc843bf5915fe3d86751d8694b5b61f1a482&path:/packages/client
+        version: https://codeload.github.com/valentinschabschneider/elliot/tar.gz/ff91cc843bf5915fe3d86751d8694b5b61f1a482#path:/packages/client
       parse5:
         specifier: ^8.1.1
         version: 8.1.1
@@ -837,6 +840,11 @@ packages:
 
   devtools-protocol@0.0.1756183:
     resolution: {integrity: sha512-ZRO5szxXXxeeNmZUfcbfsOan1hXrnluXbFxyYUDUeXrEGn1uUEgMueLfqzOPgWHHiMj0/j67OufnzNY366ccpQ==}
+
+  elliot-client@https://codeload.github.com/valentinschabschneider/elliot/tar.gz/ff91cc843bf5915fe3d86751d8694b5b61f1a482#path:/packages/client:
+    resolution: {path: /packages/client, tarball: https://codeload.github.com/valentinschabschneider/elliot/tar.gz/ff91cc843bf5915fe3d86751d8694b5b61f1a482}
+    version: 0.1.0
+    engines: {node: '>=20'}
 
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
@@ -2187,6 +2195,8 @@ snapshots:
   devalue@6.0.4: {}
 
   devtools-protocol@0.0.1756183: {}
+
+  elliot-client@https://codeload.github.com/valentinschabschneider/elliot/tar.gz/ff91cc843bf5915fe3d86751d8694b5b61f1a482#path:/packages/client: {}
 
   emoji-regex@10.6.0: {}
 

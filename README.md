@@ -117,7 +117,7 @@ It throws an `ElliotError` with the `status` and message of Elliot if the docume
 
 ### Printing with the queue
 
-`printPdf` waits for the PDF. For large documents, or many at once, add them to the queue of Elliot and collect them later. Elliot needs Redis for that.
+`printPdf` waits for the PDF. For large documents, or many at once, add them to the queue of Elliot and collect them later.
 
 ```ts
 import { collectPdf, queuePdf, watchPdfJob } from 'elliot-svelte/api';

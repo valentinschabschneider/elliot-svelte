@@ -104,6 +104,7 @@
 		}
 	},
 	"dependencies": {
+		"elliot-client": "github:valentinschabschneider/elliot#ff91cc843bf5915fe3d86751d8694b5b61f1a482&path:/packages/client",
 		"parse5": "^8.1.1"
 	}
 }

@@ -1,12 +1,11 @@
-export { printPdf, type PrintPdfOptions } from './print-pdf.js';
 export {
 	collectPdf,
+	ElliotError,
 	getPdfJob,
-	queuePdf,
 	watchPdfJob,
 	type CollectPdfOptions,
+	type ElliotOptions,
 	type PdfJob,
-	type PdfJobCallback,
-	type QueuePdfOptions
-} from './queue.js';
-export { ElliotError, type ElliotOptions } from './request.js';
+	type PdfJobCallback
+} from 'elliot-client';
+export { printPdf, queuePdf, type PrintPdfOptions, type QueuePdfOptions } from './print-pdf.js';
