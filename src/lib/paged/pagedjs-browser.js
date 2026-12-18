@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * @license Paged.js v0.4.3 | MIT | https://pagedjs.org
  */
@@ -28607,7 +28608,8 @@
 			let media = [];
 
 			if (typeof node.prelude === 'undefined' || node.prelude.type !== 'AtrulePrelude') {
-				return;
+				// elliot-svelte: newer syntax such as `(width >= 40rem)` is not parsed, Tailwind uses it
+				return node.prelude?.value?.match(/[\w-]+/g) ?? [];
 			}
 
 			csstree.walk(node.prelude, {

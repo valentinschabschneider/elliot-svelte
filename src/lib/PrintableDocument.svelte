@@ -2,10 +2,10 @@
 	import { onMount, type Snippet } from 'svelte';
 
 	// Has to be imported before Paged.js
-	import { startPagination, type PagedConfig } from './pagination.js';
-	import './pagedjs-browser.js';
+	import { startPagination, type PagedConfig } from './paged/pagination.js';
+	import './paged/pagedjs-browser.js';
 
-	import { registerRepeatingHeader } from './handler/repeating-header-handler.js';
+	import { registerRepeatingHeader } from './paged/repeating-header-handler.js';
 
 	import './default.css';
 	import './font-fixes.css';
@@ -27,5 +27,12 @@
 		startPagination(config);
 	});
 </script>
+
+<svelte:head>
+	{#if repeatingHeader}
+		<!-- Without client-side rendering, renderPrintable adds the handler -->
+		<meta name="elliot-svelte:handlers" content="repeating-header" />
+	{/if}
+</svelte:head>
 
 {@render children?.()}

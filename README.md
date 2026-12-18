@@ -40,6 +40,59 @@ POST /print/now?outputType=pdf&injectPolyfill=false&url=https://example.com/invo
 
 The component already contains Paged.js. With the default of `true` Elliot loads a second one and the document is paginated twice.
 
+## One HTML string for preview and print
+
+`renderPrintable` turns a page of your SvelteKit app into one HTML string that contains its data, styles, fonts, images and Paged.js. Show the string as a preview and send the same string to Elliot. Elliot never needs access to your app, so the page can stay behind your login.
+
+1. Add the plugin to `vite.config.ts`. It makes the files of printable pages available in production builds.
+
+   ```ts
+   import { printable } from 'elliot-svelte/vite';
+
+   export default defineConfig({ plugins: [sveltekit(), printable()] });
+   ```
+
+2. Put printable pages into a `(print)` group, and turn off client-side rendering there:
+
+   ```
+   src/routes/
+     +layout.svelte              only what printed pages need too, such as the global CSS
+     (app)/+layout.svelte        navigation, analytics and everything else
+     (app)/invoices/[id]/html/+server.ts
+     (print)/+layout.ts          export const csr = false;
+     (print)/invoices/[id]/print/+page.server.ts
+     (print)/invoices/[id]/print/+page.svelte
+   ```
+
+3. Render the page wherever you need it:
+
+   ```ts
+   import { renderPrintable } from 'elliot-svelte/kit';
+
+   export const GET = async (event) =>
+   	new Response(await renderPrintable(event, `/invoices/${event.params.id}/print`), {
+   		headers: { 'content-type': 'text/html; charset=utf-8' }
+   	});
+   ```
+
+The page is loaded with the cookies of the current request. If it redirects to your login or returns an error, `renderPrintable` does the same. Send the result to Elliot as the body of the request, with `offline=true` and `injectPolyfill=false`. Elliot needs a version that has the `offline` option, older ones only accept small documents.
+
+This repository contains a complete example in `src/routes`.
+
+### Options
+
+| Name                                  | Description                                                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `allowedOrigins` of `renderPrintable` | Other hosts that styles, fonts and images can be loaded from, such as `https://fonts.googleapis.com`. Everything else is an error. |
+| `routes` of `printable`               | Directories in `src/routes` with printable pages. Default: `['(print)']`                                                           |
+
+### Good to know
+
+- Scripts are removed, because the page is finished when it is rendered. `onMount` does not run, and neither do the hooks in the `config` of `PrintableDocument`. A script with the attribute `keep` stays in the document.
+- Paged.js ignores media queries for screen sizes, such as `md:` in Tailwind. Use `print:` or no variant at all.
+- `<iframe>`, `<video>`, `<audio>`, `<object>` and SVG symbols from other files are not supported and throw an error.
+- Printable pages can't be prerendered.
+
 ## Links to a document
 
 Paged.js replaces the content of the whole page. Open documents with a full page load, for example with `data-sveltekit-reload` on the link.
