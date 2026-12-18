@@ -5,7 +5,7 @@
 
 	let prepared = $state(false);
 
-	/** @type {import('$lib').PagedConfig} */
+	/** @type {import('$lib/index.js').PagedConfig} */
 	const config = {
 		// The pagination waits for this
 		before: async () => {

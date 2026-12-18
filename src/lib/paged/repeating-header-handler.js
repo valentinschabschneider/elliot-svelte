@@ -1,3 +1,4 @@
+// @ts-nocheck Paged.js has no types
 export function registerRepeatingHeader() {
 	class RepeatTableHeadersHandler extends Paged.Handler {
 		constructor(chunker, polisher, caller) {
