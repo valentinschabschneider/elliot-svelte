@@ -5,8 +5,8 @@
 </script>
 
 <nav class="flex gap-4 border-b p-4">
-	<a href={resolve('/')}>Invoices</a>
-	<a href={resolve('/component')}>Component</a>
+	<a href={resolve('')}>Invoices</a>
+	<a href={resolve('component')}>Component</a>
 	{#if data.user}
 		<span class="ml-auto">{data.user}</span>
 	{/if}
