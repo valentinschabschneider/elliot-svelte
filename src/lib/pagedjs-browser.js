@@ -2,18 +2,15 @@
  * @license Paged.js v0.4.3 | MIT | https://pagedjs.org
  */
 
-(function (global, factory) {
+(function (factory) {
 	if (typeof window === 'undefined') {
 		return;
 	}
 
-	typeof exports === 'object' && typeof module !== 'undefined'
-		? (module.exports = factory())
-		: typeof define === 'function' && define.amd
-			? define(factory)
-			: ((global = typeof globalThis !== 'undefined' ? globalThis : global || self),
-				(global.PagedPolyfill = factory()));
-})(this, function () {
+	// Always a global, because Elliot looks for it there. With the usual check for
+	// `module.exports`, bundlers turn this file into a module and the global is missing.
+	globalThis.PagedPolyfill = factory();
+})(function () {
 	'use strict';
 
 	function getBoundingClientRect(element) {

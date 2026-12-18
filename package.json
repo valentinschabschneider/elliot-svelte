@@ -1,5 +1,5 @@
 {
-	"name": "@deckweiss/elliot-svelte",
+	"name": "elliot-svelte",
 	"version": "0.0.4",
 	"license": "MIT",
 	"author": {
@@ -8,7 +8,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/deckweiss/elliot-svelte"
+		"url": "https://github.com/valentinschabschneider/elliot-svelte"
 	},
 	"scripts": {
 		"dev": "vite dev",
@@ -27,7 +27,9 @@
 		"!dist/**/*.spec.*"
 	],
 	"sideEffects": [
-		"**/*.css"
+		"**/*.css",
+		"**/pagination.js",
+		"**/pagedjs-browser.js"
 	],
 	"svelte": "./dist/index.js",
 	"types": "./dist/index.d.ts",

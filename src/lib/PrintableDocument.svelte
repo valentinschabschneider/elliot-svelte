@@ -1,7 +1,11 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 
+	// Has to be imported before Paged.js
+	import { startPagination, type PagedConfig } from './pagination.js';
 	import './pagedjs-browser.js';
+
+	import { registerRepeatingHeader } from './handler/repeating-header-handler.js';
 
 	import './default.css';
 	import './font-fixes.css';
@@ -9,28 +13,18 @@
 
 	interface Props {
 		children?: Snippet;
-		config?: Record<string, any>;
-		waitImageLoading?: boolean;
+		/** Passed on to Paged.js, for example to delay the pagination with `before`. */
+		config?: PagedConfig;
+		/** Repeats the header of a table on every page. */
 		repeatingHeader?: boolean;
 	}
 
-	let { children, config, waitImageLoading, repeatingHeader }: Props = $props();
-
-	if (waitImageLoading) {
-		import('./handler/image-loading-handler.js');
-	}
-
-	if (repeatingHeader) {
-		import('./handler/repeating-header-handler.js');
-	}
+	let { children, config, repeatingHeader }: Props = $props();
 
 	onMount(() => {
-		if (config) {
-			window.PagedConfig = {
-				...window.PagedConfig,
-				config
-			};
-		}
+		if (repeatingHeader) registerRepeatingHeader();
+
+		startPagination(config);
 	});
 </script>
 
