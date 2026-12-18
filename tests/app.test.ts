@@ -72,11 +72,11 @@ describe('example app', () => {
 
 		expect(response.status).toBe(200);
 		expect(html).toContain('Miller &amp; Sons');
-		expect(html).toContain('Item 60');
+		expect(html).toContain('0887060');
 
-		// Tailwind, both weights of the font, the logo, Paged.js and the repeating header
+		// Tailwind, both weights of the font with both character sets, the logo, Paged.js and the repeating header
 		expect(html).toContain('.font-bold');
-		expect(html.match(/data:font\/woff2;base64,/g)).toHaveLength(2);
+		expect(html.match(/data:font\/woff2;base64,/g)).toHaveLength(4);
 		expect(html).toContain('<img src="data:image/png;base64,');
 		expect(html.match(/<script>/g)).toHaveLength(2);
 	});
