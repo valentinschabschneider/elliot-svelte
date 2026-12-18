@@ -64,22 +64,64 @@ The component already contains Paged.js. With the default of `true` Elliot loads
      (print)/invoices/[id]/print/+page.svelte
    ```
 
-3. Render the page wherever you need it:
+3. Add an endpoint for the preview and one for the PDF. Both use the same HTML:
 
    ```ts
-   import { renderPrintable } from 'elliot-svelte/kit';
+   // (app)/invoices/[id]/html/+server.ts
+   import { createPreviewResponse, renderPrintable } from 'elliot-svelte/kit';
 
    export const GET = async (event) =>
-   	new Response(await renderPrintable(event, `/invoices/${event.params.id}/print`), {
-   		headers: { 'content-type': 'text/html; charset=utf-8' }
-   	});
+   	createPreviewResponse(await renderPrintable(event, `/invoices/${event.params.id}/print`));
    ```
 
-The page is loaded with the cookies of the current request. If it redirects to your login or returns an error, `renderPrintable` does the same. Send the result to Elliot as the body of the request, with `offline=true` and `injectPolyfill=false`. Elliot needs a version that has the `offline` option, older ones only accept small documents.
+   ```ts
+   // (app)/invoices/[id]/pdf/+server.ts
+   import { printPdf } from 'elliot-svelte/api';
+   import { renderPrintable } from 'elliot-svelte/kit';
 
-This works with SvelteKit 2 and 3. This repository contains a complete example in `src/routes`.
+   export const GET = async (event) => {
+   	const html = await renderPrintable(event, `/invoices/${event.params.id}/print`);
+   	const pdf = await printPdf(html, { url: ELLIOT_URL, apiKey: ELLIOT_API_KEY });
 
-### Options
+   	return new Response(pdf, { headers: { 'content-type': 'application/pdf' } });
+   };
+   ```
+
+4. Show the preview:
+
+   ```svelte
+   <script>
+   	import { PrintPreview } from 'elliot-svelte';
+   </script>
+
+   <PrintPreview title="Invoice" src="/invoices/{id}/html" />
+   <a href="/invoices/{id}/pdf" data-sveltekit-reload>PDF</a>
+   ```
+
+The page is loaded with the cookies of the current request. If it redirects to your login or returns an error, `renderPrintable` does the same. The preview and the PDF have the same page breaks in Chromium.
+
+Elliot needs a version that has the `offline` option, older ones only accept small documents. This works with SvelteKit 2 and 3. This repository contains a complete example in `src/routes`.
+
+### `printPdf`
+
+| Option             | Description                                                                      |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `url`              | Address of Elliot.                                                               |
+| `apiKey`           | API key of Elliot. Only call `printPdf` on the server, so the key stays private. |
+| `offline`          | Prints without network access. Default: `true`                                   |
+| `compressionLevel` | From 1 (best quality) to 5 (smallest file). Not compressed by default.           |
+| `timeout`          | How long Elliot can take to print, in milliseconds.                              |
+| `signal`           | An `AbortSignal` that stops waiting for the PDF.                                 |
+
+It throws an `ElliotError` with the `status` and message of Elliot if the document can't be printed.
+
+### `PrintPreview`
+
+Shows the document in an `<iframe>` without access to your app, and accepts all other attributes of an `<iframe>`. Use `src` with an endpoint that returns `createPreviewResponse`. It sets a content security policy for the document, so yours can stay strict as long as it allows `frame-src 'self'`.
+
+You can also pass the document itself as `html`. Then the policy of the page around it applies and has to allow inline scripts and styles.
+
+### `renderPrintable` and the plugin
 
 | Name                                  | Description                                                                                                                        |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
