@@ -1993,6 +1993,12 @@
 					let top = Math.round(pos.top);
 					let bottom = Math.floor(pos.bottom);
 
+					if (node.nodeName === 'TR' && left < end && this.shouldMoveRow(node, bounds, end)) {
+						range = document.createRange();
+						range.selectNode(node);
+						break;
+					}
+
 					if (!range && (left >= end || top >= vEnd)) {
 						// Check if it is a float
 						let isFloat = false;
@@ -2124,6 +2130,46 @@
 				range.setEndAfter(rendered.lastChild);
 				return range;
 			}
+		}
+
+		/**
+		 * Not part of Paged.js: Chrome splits a row at the end of the page, even if only the padding
+		 * of its cells has no space left or the row has `break-inside: avoid`. Without moving the whole
+		 * row to the next page, it can be missing in the PDF.
+		 */
+		shouldMoveRow(row, bounds, end) {
+			const rects = Array.from(row.getClientRects());
+
+			if (!rects.some((rect) => Math.round(rect.left) >= end)) return false;
+
+			// A row that is higher than a page has to be split
+			const height = rects.reduce((sum, rect) => sum + rect.height, 0);
+			const tHead = row.closest('table')?.tHead;
+			const headHeight = tHead && !tHead.contains(row) ? tHead.getBoundingClientRect().height : 0;
+
+			if (height + headHeight > bounds.height) return false;
+
+			if (window.getComputedStyle(row)['break-inside'] === 'avoid') return true;
+
+			// Only rows with content on both pages are split
+			const walker = document.createTreeWalker(row);
+			let isOnThisPage = false;
+			let isOnNextPage = false;
+
+			while (walker.nextNode()) {
+				const node = walker.currentNode;
+
+				if (isText(node) ? !node.textContent.trim() : node.nodeName === 'TD' || node.firstChild) {
+					continue;
+				}
+
+				for (const rect of Array.from(getClientRects(node))) {
+					if (Math.round(rect.left) >= end) isOnNextPage = true;
+					else isOnThisPage = true;
+				}
+			}
+
+			return !(isOnThisPage && isOnNextPage);
 		}
 
 		findEndToken(rendered, source) {

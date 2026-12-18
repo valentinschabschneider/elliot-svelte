@@ -132,6 +132,7 @@ You can also pass the document itself as `html`. Then the policy of the page aro
 
 - Scripts are removed, because the page is finished when it is rendered. `onMount` does not run, and neither do the hooks in the `config` of `PrintableDocument`. A script with the attribute `keep` stays in the document.
 - Paged.js ignores media queries for screen sizes, such as `md:` in Tailwind. Use `print:` or no variant at all.
+- A table row moves to the next page if it has no space left. To keep rows with several lines together too, use `break-inside: avoid`. A row can't be higher than a page.
 - `<iframe>`, `<video>`, `<audio>`, `<object>` and SVG symbols from other files are not supported and throw an error.
 - Printable pages can't be prerendered.
 
