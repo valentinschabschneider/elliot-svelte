@@ -1,6 +1,6 @@
 {
 	"name": "elliot-svelte",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Preview documents with Paged.js in Svelte and print them with Elliot.",
 	"license": "MIT",
 	"author": {
